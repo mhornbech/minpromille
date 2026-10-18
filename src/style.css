@@ -2,6 +2,15 @@
 
 .drinkmain{user-select:none;-webkit-touch-callout:none}
 
+.sliderfield{border:0;padding:0;margin:14px 0;min-width:0}
+.sliderheading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sliderheading label{margin:0}
+.sliderheading input{width:116px;min-width:0;margin:0;padding:8px;text-align:right}
+.sliderfield input[type="range"]{width:100%;min-height:44px;margin:4px 0 0;padding:0;background:transparent;border:0;accent-color:#63d2c6;cursor:pointer}
+.sliderfield:disabled{opacity:.45}
+.sliderlimits{display:flex;justify-content:space-between;color:#9db0c1;font-size:11px;font-variant-numeric:tabular-nums}
+.sliderfield input:focus-visible{outline:2px solid #63d2c6;outline-offset:3px}
+
 input[type="time"]{min-width:0;max-width:100%;appearance:none;-webkit-appearance:none}
 input[type="time"]::-webkit-date-and-time-value{min-width:0;text-align:left}
 
