@@ -12,3 +12,13 @@ export const db=new AppDB();
 export async function seed(){if(await db.drinks.count())return;const now=Date.now();await db.transaction('rw',db.drinks,db.profiles,async()=>{if(!await db.drinks.count()){await db.drinks.bulkAdd(defaultDrinks.map((d,i)=>({...d,id:crypto.randomUUID(),pinned:false,order:i,createdAt:now})));}if(!await db.profiles.get('me'))await db.profiles.put(defaultProfile);});}
 
 export async function resetEvening(){await db.transaction('rw',db.consumptions,db.measurements,async()=>{await db.consumptions.clear();await db.measurements.clear();});}
+
+export async function moveFavorite(id:string,direction:-1|1){
+  await db.transaction('rw',db.drinks,async()=>{
+    const favorites=(await db.drinks.toArray()).filter(d=>d.pinned).sort((a,b)=>a.order-b.order);
+    const index=favorites.findIndex(d=>d.id===id);const target=index+direction;
+    if(index<0||target<0||target>=favorites.length)return;
+    [favorites[index],favorites[target]]=[favorites[target],favorites[index]];
+    for(let order=0;order<favorites.length;order++)await db.drinks.update(favorites[order].id,{order});
+  });
+}
