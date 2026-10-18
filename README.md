@@ -1,4 +1,4 @@
-# Promille – lokal PWA (MVP)
+# MinPromille – lokal PWA (MVP)
 
 Mobilvenlig SPA, der fungerer uden backend. Alle registreringer gemmes i IndexedDB på enheden. Appen bruges til én aften ad gangen; nulstil inden næste brug.
 
