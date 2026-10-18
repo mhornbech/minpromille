@@ -2,6 +2,9 @@
 
 .drinkmain{user-select:none;-webkit-touch-callout:none}
 
+input[type="time"]{min-width:0;max-width:100%;appearance:none;-webkit-appearance:none}
+input[type="time"]::-webkit-date-and-time-value{min-width:0;text-align:left}
+
 .drinkicon{width:1em;height:1.125em;display:inline-block;vertical-align:middle}.drinkmain .emoji{display:flex;align-items:center;justify-content:center;height:38px}
 
 .entry>.entryactions{display:flex;align-items:center;gap:8px;flex-shrink:0}.entry>.entryactions .small{height:36px;display:inline-flex;align-items:center;justify-content:center}.favoritestar{width:36px;padding:0;font-size:24px;line-height:1}.favoritestar[aria-pressed=true]{color:#f9c76a;border-color:#a17c3f}
