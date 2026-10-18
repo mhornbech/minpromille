@@ -1,6 +1,6 @@
 # Promille – lokal PWA (MVP)
 
-Mobilvenlig SPA, der fungerer uden backend. Alle registreringer gemmes i IndexedDB på enheden.
+Mobilvenlig SPA, der fungerer uden backend. Alle registreringer gemmes i IndexedDB på enheden. Appen bruges til én aften ad gangen; nulstil inden næste brug.
 
 ## Start
 
@@ -21,6 +21,9 @@ npm run preview
 
 ## Registrering
 
+- Nulstil aftenen: Knappen nederst i overblikket sletter alle indtag og målinger efter bekræftelse. Profil, drikkekatalog og fastgjorte favoritter bevares.
+
+- Tilpasning: Hold en drik nede i et halvt sekund for at justere cl og alkoholprocent for det enkelte indtag. Kataloget ændres ikke.
 - Normal: Et tryk på en drik afslutter den aktive og starter den nye.
 - "Drukket nu": Registrerer øjeblikkeligt indtag uden at påvirke den aktive drik.
 - Afslut nu: Afslutter den aktive drik uden at starte en ny.
@@ -32,9 +35,9 @@ npm run preview
 
 Modellen er en **grov illustration**, ikke en medicinsk valideret model: uniformt indtag, uniform forsinket optagelse, standard-Widmark-faktor og lineær elimination. Ingen kalibrering er implementeret. **Brug aldrig appen til at afgøre, om du kan køre.** Målinger i mg/L udåndingsluft gemmes råt og vises ikke som promillepunkter (ingen automatisk konvertering).
 
-## Privatliv og backup
+## Privatliv
 
-Ingen server eller analytics. Data bliver i browserens IndexedDB. Eksportér regelmæssigt en JSON-backup under Indstillinger. Import erstatter eksisterende data. Browserdata kan forsvinde, og inkognito er ikke egnet til langtidslagring.
+Ingen server eller analytics. Data bliver i browserens IndexedDB. Browserdata kan forsvinde, og inkognito er ikke egnet til langtidslagring.
 
 ## Kendte begrænsninger
 
