@@ -1,12 +1,35 @@
 export type Drink={id:string;name:string;volumeMl:number;abv:number;emoji:string;pinned:boolean;order:number;createdAt:number};
 export type Consumption={id:string;drinkId:string;name:string;volumeMl:number;abv:number;emoji:string;startedAt:number;endedAt:number|null;mode:'normal'|'instant';createdAt:number;updatedAt:number};
-export type Measurement={id:string;timestamp:number;value:number;unit:'permille'|'mg_per_l_breath';notes:string;createdAt:number;updatedAt:number};
-export type Profile={id:'me';weightKg:number;sexForModel:'male'|'female';distributionFactor:number|null;absorptionMinutes:number;eliminationPerHour:number};
-export const defaultProfile:Profile={id:'me',weightKg:75,sexForModel:'male',distributionFactor:null,absorptionMinutes:45,eliminationPerHour:0.15};
+export type Profile={id:'me';weightKg:number;sexForModel:'male'|'female';heightCm?:number|null;birthYear?:number|null;distributionFactor:number|null;absorptionMinutes:number;eliminationPerHour:number};
+export const defaultProfile:Profile={id:'me',weightKg:75,sexForModel:'male',heightCm:null,birthYear:null,distributionFactor:null,absorptionMinutes:45,eliminationPerHour:0.15};
 export const grams=(ml:number,abv:number)=>ml*abv*0.789;
 export const units=(ml:number,abv:number)=>grams(ml,abv)/12;
 export const totalUnits=(items:Consumption[])=>items.reduce((s,c)=>s+units(c.volumeMl,c.abv),0);
-export function distribution(p:Profile){return p.distributionFactor??(p.sexForModel==='male'?0.68:0.55)}
+// Watson/Maskell: https://doi.org/10.1016/j.forsciint.2018.10.033
+// TBW / 0.84 is an apparent distribution volume in litres of whole blood.
+// Multiply L/kg by blood density (1.055 kg/L) to obtain a dimensionless
+// mass-based Widmark factor: grams / (weightKg * r) then gives g/kg (permille).
+// The historical defaults and future calibrated overrides are mass-based too.
+export function watsonDistribution(p:Profile,currentYear=new Date().getFullYear()):number|null{
+  const height=p.heightCm,weight=p.weightKg;
+  if(height==null||!Number.isFinite(height)||height<100||height>230||!Number.isFinite(weight)||weight<20||weight>300)return null;
+  let water:number;
+  if(p.sexForModel==='male'){
+    const year=p.birthYear;
+    if(year==null||!Number.isInteger(year))return null;
+    const age=currentYear-year;
+    if(age<18||age>120)return null;
+    water=2.447-0.09516*age+0.1074*height+0.3362*weight;
+  }else{
+    water=-2.097+0.1069*height+0.2466*weight;
+  }
+  const factor=water/(0.84*weight)*1.055;
+  return Number.isFinite(factor)&&factor>0?factor:null;
+}
+export function distribution(p:Profile,currentYear=new Date().getFullYear()){
+  if(p.distributionFactor!==null&&Number.isFinite(p.distributionFactor)&&p.distributionFactor>0)return p.distributionFactor;
+  return watsonDistribution(p,currentYear)??(p.sexForModel==='male'?0.68:0.55);
+}
 // Approximation: constant consumption, uniform absorption over a fixed time, linear elimination while BAC > 0.
 // Numerical integration prevents elimination from making BAC negative.
 export function bacAt(items:Consumption[],p:Profile,at:number):number{
@@ -25,16 +48,6 @@ export function bacAt(items:Consumption[],p:Profile,at:number):number{
     bac=Math.max(0,bac+absorbed/factor-p.eliminationPerHour*dt/3_600_000);
   }
   return bac;
-}
-export function measurementIssue(m:Measurement,items:Consumption[]):string|null{
-  if(!Number.isFinite(m.value)||m.value<0)return 'Målingen skal være et ikke-negativt tal.';
-  if(m.timestamp>Date.now()+60_000)return 'Målingen kan ikke ligge i fremtiden.';
-  const windowMs=20*60_000;
-  for(const c of items){const end=c.endedAt;
-    if(c.startedAt<=m.timestamp&&(end===null||m.timestamp<=end))return 'Målingen ligger under et aktivt indtag.';
-    if(end!==null&&m.timestamp>end&&m.timestamp-end<windowMs)return 'Vent mindst 20 minutter efter seneste afsluttede indtag.';
-  }
-  return null;
 }
 export function nextConsumption(items:Consumption[],drink:Drink,now:number,instant:boolean):Consumption[]{
   const closed=instant?items:items.map(c=>c.endedAt===null?{...c,endedAt:Math.max(now,c.startedAt),updatedAt:now}:c);
