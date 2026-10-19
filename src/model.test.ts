@@ -1,5 +1,21 @@
-import{describe,it,expect}from'vitest';import{distribution,watsonDistribution,grams,units,bacAt,defaultProfile,type Consumption}from'./model';
+import{describe,it,expect}from'vitest';import{distribution,watsonDistribution,grams,units,bacAt,peakBac,defaultProfile,type Consumption}from'./model';
 const c:Consumption={id:'1',drinkId:'1',name:'Øl',volumeMl:330,abv:.046,emoji:'🍺',startedAt:1_000_000,endedAt:1_600_000,mode:'normal',createdAt:1_000_000,updatedAt:1_000_000};
+describe('forecast peak',()=>{
+  it('returns zero without drinks',()=>expect(peakBac([],defaultProfile,c.startedAt)).toBe(0));
+  it('includes alcohol that is still being absorbed beyond the chart horizon',()=>{
+    const p={...defaultProfile,absorptionMinutes:360,eliminationPerHour:0};
+    const drink={...c,mode:'instant' as const,endedAt:c.startedAt};
+    expect(peakBac([drink],p,c.startedAt)).toBeCloseTo(grams(c.volumeMl,c.abv)/(p.weightKg*distribution(p)),8);
+  });
+  it('uses the current level when the peak has already passed',()=>{
+    const now=c.endedAt!+defaultProfile.absorptionMinutes*60_000+60_000;
+    expect(peakBac([c],defaultProfile,now)).toBe(bacAt([c],defaultProfile,now));
+  });
+  it('forecasts an active drink as finished now',()=>{
+    const now=c.endedAt!;
+    expect(peakBac([{...c,endedAt:null}],defaultProfile,now)).toBe(peakBac([c],defaultProfile,now));
+  });
+});
 describe('model',()=>{it('danish units',()=>{expect(grams(330,.046)).toBeCloseTo(11.976,2);expect(units(330,.046)).toBeCloseTo(1,1)});it('bac remains nonnegative',()=>{expect(bacAt([c],defaultProfile,2_000_000)).toBeGreaterThanOrEqual(0)})});
 
 describe('personal distribution estimate',()=>{

@@ -49,6 +49,15 @@ export function bacAt(items:Consumption[],p:Profile,at:number):number{
   }
   return bac;
 }
+// Forecast from now until all registered drinks have been absorbed.
+export function peakBac(items:Consumption[],p:Profile,now:number):number{
+  if(!items.length)return 0;
+  const snapshot=items.map(c=>c.endedAt===null?{...c,endedAt:Math.max(now,c.startedAt)}:c);
+  const end=Math.max(now,...snapshot.map(c=>(c.mode==='instant'?c.startedAt:c.endedAt!)+Math.max(1,p.absorptionMinutes)*60_000));
+  let peak=bacAt(snapshot,p,now);
+  for(let t=now;t<end;){t=Math.min(end,t+60_000);peak=Math.max(peak,bacAt(snapshot,p,t));}
+  return peak;
+}
 export function nextConsumption(items:Consumption[],drink:Drink,now:number,instant:boolean):Consumption[]{
   const closed=instant?items:items.map(c=>c.endedAt===null?{...c,endedAt:Math.max(now,c.startedAt),updatedAt:now}:c);
   return [...closed,{id:crypto.randomUUID(),drinkId:drink.id,name:drink.name,volumeMl:drink.volumeMl,abv:drink.abv,emoji:drink.emoji,startedAt:now,endedAt:instant?now:null,mode:instant?'instant':'normal',createdAt:now,updatedAt:now}];
